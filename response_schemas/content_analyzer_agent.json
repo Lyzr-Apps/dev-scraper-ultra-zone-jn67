@@ -1,0 +1,59 @@
+{
+  "agent_name": "Content Analyzer Agent",
+  "agent_id": "6997d18ed5fa166f3112866a",
+  "description": "Analyzes each discovered website's content, generates concise summaries, evaluates against quality criteria",
+  "agent_type": "json",
+  "accessor": "result",
+  "response_schema": {
+    "result": {
+      "analyzed_websites": [
+        {
+          "name": "string",
+          "url": "string",
+          "summary": "string",
+          "quality_scores": {
+            "practical": "number",
+            "novel": "number",
+            "well_documented": "number",
+            "community_validated": "number",
+            "free_open_source": "number"
+          },
+          "quality_tags": ["string"],
+          "key_features": ["string"],
+          "target_audience": "string"
+        }
+      ],
+      "analysis_date": "string",
+      "total_analyzed": "number"
+    }
+  },
+  "example_response": {
+    "result": {
+      "analyzed_websites": [
+        {
+          "name": "Bolt.new",
+          "url": "https://bolt.new",
+          "summary": "AI-powered full-stack web development tool that generates and deploys complete applications from natural language prompts, supporting React, Next.js, and more.",
+          "quality_scores": {
+            "practical": 88,
+            "novel": 75,
+            "well_documented": 72,
+            "community_validated": 80,
+            "free_open_source": 60
+          },
+          "quality_tags": ["practical", "novel", "well_documented", "community_validated"],
+          "key_features": [
+            "Full-stack app generation from prompts",
+            "Built-in deployment pipeline",
+            "Support for multiple frameworks",
+            "Real-time code editing",
+            "Version control integration"
+          ],
+          "target_audience": "Full-stack developers and indie hackers looking to rapidly prototype and deploy web applications"
+        }
+      ],
+      "analysis_date": "2026-02-20",
+      "total_analyzed": 12
+    }
+  }
+}

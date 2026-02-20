@@ -1,0 +1,25 @@
+{
+  "agent_name": "Email Delivery Agent",
+  "agent_id": "6997d1b4d5fa166f3112866c",
+  "description": "Formats the ranked digest into a clean, readable email and sends it via Gmail",
+  "agent_type": "json",
+  "accessor": "result",
+  "response_schema": {
+    "result": {
+      "email_sent": "boolean",
+      "recipient_email": "string",
+      "subject": "string",
+      "sent_at": "string",
+      "status_message": "string"
+    }
+  },
+  "example_response": {
+    "result": {
+      "email_sent": true,
+      "recipient_email": "user@example.com",
+      "subject": "Weekly Vibe Coding & Automation Digest - Feb 13-20, 2026",
+      "sent_at": "2026-02-20T08:05:00Z",
+      "status_message": "Email sent successfully with 12 ranked websites"
+    }
+  }
+}

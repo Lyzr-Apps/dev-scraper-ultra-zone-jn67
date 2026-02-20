@@ -1,0 +1,76 @@
+{
+  "workflow_name": "AI Website Discovery Weekly Digest",
+  "created_at": "2026-02-20T03:15:00Z",
+  "agents": {
+    "web_research_agent": {
+      "agent_id": "6997d18eea437a36da816363",
+      "name": "Web Research Agent",
+      "provider": "perplexity",
+      "model": "sonar-pro",
+      "role": "sub-agent",
+      "tools": [],
+      "temperature": 0.2,
+      "top_p": 1
+    },
+    "content_analyzer_agent": {
+      "agent_id": "6997d18ed5fa166f3112866a",
+      "name": "Content Analyzer Agent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "role": "sub-agent",
+      "tools": [],
+      "temperature": 0.3,
+      "top_p": 1
+    },
+    "ranking_agent": {
+      "agent_id": "6997d18eb750be5d2dde160a",
+      "name": "Ranking Agent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "role": "sub-agent",
+      "tools": [],
+      "temperature": 0.2,
+      "top_p": 1
+    },
+    "discovery_coordinator": {
+      "agent_id": "6997d1b3ea437a36da81636b",
+      "name": "Discovery Coordinator",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "role": "manager",
+      "managed_agents": [
+        "6997d18eea437a36da816363",
+        "6997d18ed5fa166f3112866a",
+        "6997d18eb750be5d2dde160a"
+      ],
+      "tools": [],
+      "temperature": 0.3,
+      "top_p": 1
+    },
+    "email_delivery_agent": {
+      "agent_id": "6997d1b4d5fa166f3112866c",
+      "name": "Email Delivery Agent",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "role": "independent",
+      "tools": ["GMAIL_SEND_EMAIL"],
+      "temperature": 0.3,
+      "top_p": 1
+    }
+  },
+  "schedules": {
+    "weekly_digest_schedule": {
+      "schedule_id": "6997d1bc399dfadeac37c248",
+      "agent_id": "6997d1b3ea437a36da81636b",
+      "agent_name": "Discovery Coordinator",
+      "cron_expression": "0 8 * * 0",
+      "timezone": "UTC",
+      "description": "Every Sunday at 8:00 AM UTC",
+      "message": "Run the weekly discovery pipeline. Search for new vibe coding and automation websites from the past week, analyze their quality, rank them, and compile the weekly digest.",
+      "is_active": true,
+      "next_run_time": "2026-02-22T08:00:00Z",
+      "max_retries": 2,
+      "retry_delay": 300
+    }
+  }
+}

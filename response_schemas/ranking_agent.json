@@ -1,0 +1,77 @@
+{
+  "agent_name": "Ranking Agent",
+  "agent_id": "6997d18eb750be5d2dde160a",
+  "description": "Scores and ranks all analyzed websites based on weighted quality criteria",
+  "agent_type": "json",
+  "accessor": "result",
+  "response_schema": {
+    "result": {
+      "ranked_websites": [
+        {
+          "rank": "number",
+          "name": "string",
+          "url": "string",
+          "summary": "string",
+          "overall_score": "number",
+          "score_breakdown": {
+            "practical": "number",
+            "novel": "number",
+            "well_documented": "number",
+            "community_validated": "number",
+            "free_open_source": "number"
+          },
+          "quality_tags": ["string"],
+          "recommendation_tier": "string",
+          "justification": "string",
+          "key_features": ["string"]
+        }
+      ],
+      "ranking_date": "string",
+      "total_ranked": "number",
+      "weights_used": {
+        "practical": "number",
+        "novel": "number",
+        "well_documented": "number",
+        "community_validated": "number",
+        "free_open_source": "number"
+      }
+    }
+  },
+  "example_response": {
+    "result": {
+      "ranked_websites": [
+        {
+          "rank": 1,
+          "name": "Bolt.new",
+          "url": "https://bolt.new",
+          "summary": "AI-powered full-stack web development tool that generates and deploys complete applications from natural language prompts.",
+          "overall_score": 78.15,
+          "score_breakdown": {
+            "practical": 26.4,
+            "novel": 18.75,
+            "well_documented": 10.8,
+            "community_validated": 12.0,
+            "free_open_source": 9.0
+          },
+          "quality_tags": ["practical", "novel", "well_documented", "community_validated"],
+          "recommendation_tier": "Worth Checking",
+          "justification": "Strong practical utility combined with innovative approach to full-stack development; wide community adoption validates its usefulness.",
+          "key_features": [
+            "Full-stack app generation from prompts",
+            "Built-in deployment pipeline",
+            "Support for multiple frameworks"
+          ]
+        }
+      ],
+      "ranking_date": "2026-02-20",
+      "total_ranked": 12,
+      "weights_used": {
+        "practical": 0.3,
+        "novel": 0.25,
+        "well_documented": 0.15,
+        "community_validated": 0.15,
+        "free_open_source": 0.15
+      }
+    }
+  }
+}

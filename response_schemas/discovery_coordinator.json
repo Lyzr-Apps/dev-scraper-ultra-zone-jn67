@@ -1,0 +1,87 @@
+{
+  "agent_name": "Discovery Coordinator",
+  "agent_id": "6997d1b3ea437a36da81636b",
+  "description": "Orchestrates the weekly discovery pipeline and aggregates results into a final ranked digest",
+  "agent_type": "json",
+  "accessor": "result",
+  "response_schema": {
+    "result": {
+      "digest_title": "string",
+      "week_range": "string",
+      "generated_date": "string",
+      "total_discovered": "number",
+      "total_analyzed": "number",
+      "ranked_websites": [
+        {
+          "rank": "number",
+          "name": "string",
+          "url": "string",
+          "summary": "string",
+          "overall_score": "number",
+          "quality_tags": ["string"],
+          "recommendation_tier": "string",
+          "justification": "string",
+          "key_features": ["string"],
+          "score_breakdown": {
+            "practical": "number",
+            "novel": "number",
+            "well_documented": "number",
+            "community_validated": "number",
+            "free_open_source": "number"
+          }
+        }
+      ],
+      "top_highlights": [
+        {
+          "name": "string",
+          "url": "string",
+          "why": "string"
+        }
+      ],
+      "category_breakdown": {
+        "vibe_coding": "number",
+        "automation": "number"
+      }
+    }
+  },
+  "example_response": {
+    "result": {
+      "digest_title": "Weekly Vibe Coding & Automation Digest",
+      "week_range": "Feb 13 - Feb 20, 2026",
+      "generated_date": "2026-02-20",
+      "total_discovered": 14,
+      "total_analyzed": 12,
+      "ranked_websites": [
+        {
+          "rank": 1,
+          "name": "Bolt.new",
+          "url": "https://bolt.new",
+          "summary": "AI-powered full-stack web development tool.",
+          "overall_score": 78.15,
+          "quality_tags": ["practical", "novel", "community_validated"],
+          "recommendation_tier": "Worth Checking",
+          "justification": "Strong practical utility with innovative approach.",
+          "key_features": ["Full-stack app generation", "Built-in deployment"],
+          "score_breakdown": {
+            "practical": 26.4,
+            "novel": 18.75,
+            "well_documented": 10.8,
+            "community_validated": 12.0,
+            "free_open_source": 9.0
+          }
+        }
+      ],
+      "top_highlights": [
+        {
+          "name": "Bolt.new",
+          "url": "https://bolt.new",
+          "why": "Most practical new vibe coding tool with strong community traction"
+        }
+      ],
+      "category_breakdown": {
+        "vibe_coding": 8,
+        "automation": 4
+      }
+    }
+  }
+}

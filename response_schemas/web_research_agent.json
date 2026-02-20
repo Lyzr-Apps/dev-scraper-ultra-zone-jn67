@@ -1,0 +1,43 @@
+{
+  "agent_name": "Web Research Agent",
+  "agent_id": "6997d18eea437a36da816363",
+  "description": "Searches the web for newly launched or trending websites related to vibe coding and automation",
+  "agent_type": "json",
+  "accessor": "result",
+  "response_schema": {
+    "result": {
+      "websites": [
+        {
+          "name": "string",
+          "url": "string",
+          "description": "string",
+          "launch_date": "string",
+          "category": "string"
+        }
+      ],
+      "total_found": "number",
+      "search_date": "string",
+      "search_queries_used": ["string"]
+    }
+  },
+  "example_response": {
+    "result": {
+      "websites": [
+        {
+          "name": "Bolt.new",
+          "url": "https://bolt.new",
+          "description": "AI-powered full-stack web development tool that generates and deploys apps from prompts",
+          "launch_date": "2026-02-15",
+          "category": "vibe-coding"
+        }
+      ],
+      "total_found": 12,
+      "search_date": "2026-02-20",
+      "search_queries_used": [
+        "new AI coding tools February 2026",
+        "vibe coding tools launched this week",
+        "new workflow automation AI platforms 2026"
+      ]
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "agent_name": "Discovery Coordinator",
+  "agent_id": "6997d1b3ea437a36da81636b",
+  "description": "Orchestrates the weekly discovery pipeline - routes research queries, coordinates content analysis and ranking, aggregates results into a final ranked digest",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "digest_title": "string",
+      "week_range": "string",
+      "generated_date": "string",
+      "total_discovered": "number",
+      "total_analyzed": "number",
+      "ranked_websites": [
+        {
+          "rank": "number",
+          "name": "string",
+          "url": "string",
+          "summary": "string",
+          "overall_score": "number",
+          "quality_tags": [
+            "string"
+          ],
+          "recommendation_tier": "string",
+          "justification": "string",
+          "key_features": [
+            "string"
+          ],
+          "score_breakdown": {
+            "practical": "number",
+            "novel": "number",
+            "well_documented": "number",
+            "community_validated": "number",
+            "free_open_source": "number"
+          }
+        }
+      ],
+      "top_highlights": [
+        {
+          "name": "string",
+          "url": "string",
+          "why": "string"
+        }
+      ],
+      "category_breakdown": {
+        "vibe_coding": "number",
+        "automation": "number"
+      }
+    }
+  },
+  "example_response": {
+    "result": {
+      "digest_title": "sample string",
+      "week_range": "sample string",
+      "generated_date": "sample string",
+      "total_discovered": 0,
+      "total_analyzed": 0,
+      "ranked_websites": [
+        {
+          "rank": 0,
+          "name": "sample string",
+          "url": "sample string",
+          "summary": "sample string",
+          "overall_score": 0,
+          "quality_tags": [
+            "sample string"
+          ],
+          "recommendation_tier": "sample string",
+          "justification": "sample string",
+          "key_features": [
+            "sample string"
+          ],
+          "score_breakdown": {
+            "practical": 0,
+            "novel": 0,
+            "well_documented": 0,
+            "community_validated": 0,
+            "free_open_source": 0
+          }
+        }
+      ],
+      "top_highlights": [
+        {
+          "name": "sample string",
+          "url": "sample string",
+          "why": "sample string"
+        }
+      ],
+      "category_breakdown": {
+        "vibe_coding": 0,
+        "automation": 0
+      }
+    }
+  }
+}

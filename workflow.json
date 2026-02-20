@@ -1,0 +1,72 @@
+{
+  "workflow_name": "AI Website Discovery Weekly Digest",
+  "workflow_description": "Automated weekly pipeline that discovers, analyzes, ranks, and delivers new vibe coding and automation websites via email digest",
+  "pattern": "manager-subagent-scheduled",
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "User Query / Schedule Trigger",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "discovery_coordinator",
+      "type": "Agent",
+      "label": "Discovery Coordinator",
+      "nodeCategory": "agent",
+      "agent_id": "6997d1b3ea437a36da81636b",
+      "role": "manager",
+      "managed_agents": [
+        "6997d18eea437a36da816363",
+        "6997d18ed5fa166f3112866a",
+        "6997d18eb750be5d2dde160a"
+      ]
+    },
+    {
+      "id": "web_research_agent",
+      "type": "Agent",
+      "label": "Web Research Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6997d18eea437a36da816363",
+      "role": "sub-agent"
+    },
+    {
+      "id": "content_analyzer_agent",
+      "type": "Agent",
+      "label": "Content Analyzer Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6997d18ed5fa166f3112866a",
+      "role": "sub-agent"
+    },
+    {
+      "id": "ranking_agent",
+      "type": "Agent",
+      "label": "Ranking Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6997d18eb750be5d2dde160a",
+      "role": "sub-agent"
+    },
+    {
+      "id": "email_delivery_agent",
+      "type": "Agent",
+      "label": "Email Delivery Agent",
+      "nodeCategory": "agent",
+      "agent_id": "6997d1b4d5fa166f3112866c",
+      "role": "independent"
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Weekly Digest Output",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    { "source": "input_node", "target": "discovery_coordinator" },
+    { "source": "discovery_coordinator", "target": "web_research_agent" },
+    { "source": "discovery_coordinator", "target": "content_analyzer_agent" },
+    { "source": "discovery_coordinator", "target": "ranking_agent" },
+    { "source": "discovery_coordinator", "target": "email_delivery_agent" },
+    { "source": "email_delivery_agent", "target": "output_node" }
+  ]
+}
