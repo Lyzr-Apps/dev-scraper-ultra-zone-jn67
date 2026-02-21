@@ -237,8 +237,8 @@ export async function GET(request: NextRequest) {
 
   if (!task_id) {
     return NextResponse.json(
-      { success: false, error: 'task_id query parameter is required' },
-      { status: 400 }
+      { success: true, status: 'ready', message: 'Agent API is ready. Provide task_id to poll for results.' },
+      { status: 200 }
     )
   }
 
