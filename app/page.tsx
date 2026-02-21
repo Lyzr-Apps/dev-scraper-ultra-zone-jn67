@@ -526,9 +526,34 @@ export default function Page() {
       const emailMessage = `Send the following weekly digest via email to ${recipientEmail}. Subject: "${digest?.digest_title ?? 'Weekly Digest'} - ${digest?.week_range ?? ''}". Digest data: ${JSON.stringify(digest)}`
       const emailResult = await callAIAgent(emailMessage, EMAIL_AGENT_ID)
       if (emailResult.success) {
-        const emailParsed = parseLLMJson(emailResult?.response?.result || emailResult?.response)
-        const sent = emailParsed?.email_sent ?? false
-        if (mountedRef.current) setEmailStatus(sent ? `Email sent to ${recipientEmail}` : (emailParsed?.status_message ?? 'Email delivery attempted'))
+        // Try multiple extraction paths for email response
+        const responseResult = emailResult?.response?.result
+        let emailData: any = null
+
+        if (responseResult && typeof responseResult === 'object') {
+          emailData = responseResult
+        } else if (responseResult && typeof responseResult === 'string') {
+          emailData = parseLLMJson(responseResult)
+        } else if (emailResult?.response) {
+          emailData = parseLLMJson(emailResult.response)
+        }
+
+        // Look for email_sent in various locations
+        const sent = emailData?.email_sent
+          ?? emailData?.result?.email_sent
+          ?? emailData?.emailSent
+          ?? (emailResult?.response?.message && typeof emailResult.response.message === 'string' && emailResult.response.message.toLowerCase().includes('sent'))
+          ?? false
+
+        const statusMsg = emailData?.status_message
+          ?? emailData?.result?.status_message
+          ?? emailData?.statusMessage
+          ?? emailResult?.response?.message
+          ?? ''
+
+        if (mountedRef.current) {
+          setEmailStatus(sent ? `Email sent to ${recipientEmail}` : (statusMsg || 'Email delivery attempted'))
+        }
       } else {
         if (mountedRef.current) setEmailStatus('Email sending failed: ' + (emailResult?.error ?? 'Unknown error'))
       }
@@ -540,6 +565,115 @@ export default function Page() {
         setActiveAgentId(null)
         setTimeout(() => { if (mountedRef.current) setEmailStatus('') }, 5000)
       }
+    }
+  }, [])
+
+  // Extract digest data from any response structure
+  const extractDigestData = useCallback((raw: any): DigestData | null => {
+    if (!raw) return null
+
+    // If raw is a string, try to parse it first
+    let obj = raw
+    if (typeof raw === 'string') {
+      try {
+        obj = parseLLMJson(raw)
+      } catch {
+        return null
+      }
+    }
+    if (!obj || typeof obj !== 'object') return null
+
+    // Try to find ranked_websites at various nesting levels
+    const findDigest = (item: any, depth: number): any => {
+      if (!item || typeof item !== 'object' || depth > 8) return null
+      // If this object has ranked_websites, it's the digest
+      if (Array.isArray(item.ranked_websites)) return item
+      if (Array.isArray(item.rankedWebsites)) return item
+      // Also check for digest_title as an alternative anchor
+      if (item.digest_title || item.digestTitle) {
+        // Found the digest object but maybe websites are under a different key
+        for (const k of Object.keys(item)) {
+          if (Array.isArray(item[k]) && item[k].length > 0 && item[k][0]?.rank !== undefined) {
+            return { ...item, ranked_websites: item[k] }
+          }
+        }
+        return item
+      }
+      // Try common wrapper keys
+      for (const key of ['result', 'response', 'data', 'output', 'content', 'message', 'text', 'answer', 'body']) {
+        if (item[key] != null) {
+          if (typeof item[key] === 'string') {
+            try {
+              const innerParsed = parseLLMJson(item[key])
+              if (innerParsed && typeof innerParsed === 'object') {
+                const found = findDigest(innerParsed, depth + 1)
+                if (found) return found
+              }
+            } catch { /* continue */ }
+          } else if (typeof item[key] === 'object') {
+            const found = findDigest(item[key], depth + 1)
+            if (found) return found
+          }
+        }
+      }
+      // Brute force: check all object values
+      if (depth < 4) {
+        for (const key of Object.keys(item)) {
+          if (['result', 'response', 'data', 'output', 'content', 'message', 'text', 'answer', 'body'].includes(key)) continue
+          const val = item[key]
+          if (val && typeof val === 'object' && !Array.isArray(val)) {
+            const found = findDigest(val, depth + 1)
+            if (found) return found
+          }
+        }
+      }
+      return null
+    }
+
+    const found = findDigest(obj, 0)
+    if (!found) return null
+
+    // Normalize ranked websites (handle both camelCase and snake_case)
+    const rawWebsites = Array.isArray(found?.ranked_websites)
+      ? found.ranked_websites
+      : Array.isArray(found?.rankedWebsites)
+        ? found.rankedWebsites
+        : []
+
+    const normalizedWebsites: RankedWebsite[] = rawWebsites.map((w: any) => ({
+      rank: w?.rank ?? 0,
+      name: w?.name ?? w?.title ?? 'Unknown',
+      url: w?.url ?? w?.link ?? w?.website_url ?? '#',
+      summary: w?.summary ?? w?.description ?? '',
+      overall_score: w?.overall_score ?? w?.overallScore ?? w?.score ?? 0,
+      quality_tags: Array.isArray(w?.quality_tags) ? w.quality_tags : Array.isArray(w?.qualityTags) ? w.qualityTags : [],
+      recommendation_tier: w?.recommendation_tier ?? w?.recommendationTier ?? w?.tier ?? 'Unranked',
+      justification: w?.justification ?? w?.reasoning ?? '',
+      key_features: Array.isArray(w?.key_features) ? w.key_features : Array.isArray(w?.keyFeatures) ? w.keyFeatures : Array.isArray(w?.features) ? w.features : [],
+      score_breakdown: {
+        practical: w?.score_breakdown?.practical ?? w?.scoreBreakdown?.practical ?? 0,
+        novel: w?.score_breakdown?.novel ?? w?.scoreBreakdown?.novel ?? 0,
+        well_documented: w?.score_breakdown?.well_documented ?? w?.scoreBreakdown?.well_documented ?? w?.scoreBreakdown?.wellDocumented ?? 0,
+        community_validated: w?.score_breakdown?.community_validated ?? w?.scoreBreakdown?.community_validated ?? w?.scoreBreakdown?.communityValidated ?? 0,
+        free_open_source: w?.score_breakdown?.free_open_source ?? w?.scoreBreakdown?.free_open_source ?? w?.scoreBreakdown?.freeOpenSource ?? 0,
+      },
+    }))
+
+    const rawHighlights = Array.isArray(found?.top_highlights) ? found.top_highlights : Array.isArray(found?.topHighlights) ? found.topHighlights : []
+
+    return {
+      digest_title: found?.digest_title ?? found?.digestTitle ?? found?.title ?? 'Weekly Discovery Digest',
+      week_range: found?.week_range ?? found?.weekRange ?? '',
+      generated_date: found?.generated_date ?? found?.generatedDate ?? new Date().toISOString().split('T')[0],
+      total_discovered: found?.total_discovered ?? found?.totalDiscovered ?? normalizedWebsites.length,
+      total_analyzed: found?.total_analyzed ?? found?.totalAnalyzed ?? normalizedWebsites.length,
+      ranked_websites: normalizedWebsites,
+      top_highlights: rawHighlights.map((h: any) => ({
+        name: h?.name ?? '',
+        url: h?.url ?? '#',
+        why: h?.why ?? h?.reason ?? '',
+      })),
+      category_breakdown: found?.category_breakdown ?? found?.categoryBreakdown ?? { vibe_coding: 0, automation: 0 },
     }
   }, [])
 
@@ -559,18 +693,43 @@ export default function Page() {
       const result = await callAIAgent(message, COORDINATOR_ID)
 
       if (result.success) {
-        const parsed = parseLLMJson(result?.response?.result || result?.response)
-        if (parsed && typeof parsed === 'object' && !parsed.error) {
-          const digest: DigestData = {
-            digest_title: parsed?.digest_title ?? 'Weekly Discovery Digest',
-            week_range: parsed?.week_range ?? '',
-            generated_date: parsed?.generated_date ?? new Date().toISOString().split('T')[0],
-            total_discovered: parsed?.total_discovered ?? 0,
-            total_analyzed: parsed?.total_analyzed ?? 0,
-            ranked_websites: Array.isArray(parsed?.ranked_websites) ? parsed.ranked_websites : [],
-            top_highlights: Array.isArray(parsed?.top_highlights) ? parsed.top_highlights : [],
-            category_breakdown: parsed?.category_breakdown ?? { vibe_coding: 0, automation: 0 },
+        // Try multiple extraction paths for maximum resilience
+        let digest: DigestData | null = null
+
+        // Path 1: Try parsing result.response.result (normalized response)
+        const responseResult = result?.response?.result
+        if (responseResult) {
+          if (typeof responseResult === 'string') {
+            const parsed = parseLLMJson(responseResult)
+            digest = extractDigestData(parsed)
+          } else if (typeof responseResult === 'object') {
+            digest = extractDigestData(responseResult)
           }
+        }
+
+        // Path 2: Try the full response object
+        if (!digest && result?.response) {
+          digest = extractDigestData(result.response)
+        }
+
+        // Path 3: Try parsing raw_response if available
+        if (!digest && result?.raw_response) {
+          const rawParsed = parseLLMJson(result.raw_response)
+          digest = extractDigestData(rawParsed)
+        }
+
+        // Path 4: Try the entire result object
+        if (!digest) {
+          digest = extractDigestData(result)
+        }
+
+        // Path 5: Try response.message as a JSON string
+        if (!digest && result?.response?.message) {
+          const msgParsed = parseLLMJson(result.response.message)
+          digest = extractDigestData(msgParsed)
+        }
+
+        if (digest && (Array.isArray(digest.ranked_websites) && digest.ranked_websites.length > 0 || digest.digest_title !== 'Weekly Discovery Digest')) {
           if (mountedRef.current) {
             setCurrentDigest(digest)
             setRunStatus('Digest generated successfully!')
@@ -583,7 +742,16 @@ export default function Page() {
             saveToHistory(digest, false, '')
           }
         } else {
-          if (mountedRef.current) setErrorMsg('Could not parse coordinator response. Check agent configuration.')
+          // Even if we got data but no ranked_websites, still show what we have
+          if (digest) {
+            if (mountedRef.current) {
+              setCurrentDigest(digest)
+              setRunStatus('Digest generated (no websites found in this run)')
+            }
+            saveToHistory(digest, false, '')
+          } else {
+            if (mountedRef.current) setErrorMsg('Could not extract digest data from coordinator response. The agent returned data in an unexpected format.')
+          }
         }
       } else {
         if (mountedRef.current) setErrorMsg(result?.error ?? 'Discovery pipeline failed. Please try again.')
@@ -597,7 +765,7 @@ export default function Page() {
         setTimeout(() => { if (mountedRef.current) setRunStatus('') }, 5000)
       }
     }
-  }, [settings, saveToHistory, sendDigestEmail])
+  }, [settings, saveToHistory, sendDigestEmail, extractDigestData])
 
   // Schedule actions
   const handleToggleSchedule = useCallback(async () => {
